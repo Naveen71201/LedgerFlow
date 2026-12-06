@@ -47,10 +47,10 @@ LedgerFlow ships as a cross-platform Progressive Web App with offline caching an
 
 | Platform | Direct Install Link | Requirements & Install Steps |
 | :--- | :--- | :--- |
-| **iOS & iPadOS** | [Install on iOS](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=ios) | Open in **Safari** → tap **Share** → **Add to Home Screen**. |
-| **Android** | [Install on Android](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=android) | Open in **Chrome** or **Edge** → tap **Install App** (or menu → **Install app**). |
-| **Windows (10/11)** | [Install on Windows](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=windows) | Open in **Microsoft Edge** or **Chrome** → click the address-bar **Install** icon. |
-| **Linux** | [Install on Linux](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=linux) | Open in **Chrome / Chromium / Brave** → **Install**, or download `ledgerflow.desktop` from the in-app setup modal. |
+| <img src="./docs/assets/icons/ios.svg" alt="iOS" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**iOS & iPadOS** | [Install on iOS](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=ios) | Open in **Safari** → tap **Share** → **Add to Home Screen**. |
+| <img src="./docs/assets/icons/android.svg" alt="Android" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Android** | [Install on Android](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=android) | Open in **Chrome** or **Edge** → tap **Install App** (or menu → **Install app**). |
+| <img src="./docs/assets/icons/windows.svg" alt="Windows" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Windows (10/11)** | [Install on Windows](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=windows) | Open in **Microsoft Edge** or **Chrome** → click the address-bar **Install** icon. |
+| <img src="./docs/assets/icons/linux.svg" alt="Linux" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Linux** | [Install on Linux](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=linux) | Open in **Chrome / Chromium / Brave** → **Install**, or download `ledgerflow.desktop` from the in-app setup modal. |
 
 Inside the app, you can also open **Accessibility → Download Links by Device** or click **Get App** in the top bar to copy shareable device links or download the Linux `.desktop` launcher.
 
@@ -98,7 +98,9 @@ For detailed API endpoints, WebSocket message schemas, and security rules, see [
 │           ├── CategoriesView.tsx
 │           ├── GoalsAlertsView.tsx
 │           └── SettingsAccessibilityView.tsx
-├── docs/API_ARCHITECTURE.md           # Developer onboarding & API specification
+├── docs/
+│   ├── API_ARCHITECTURE.md            # Developer onboarding & API specification
+│   └── assets/icons/                  # Cross-platform SVG badges for README download links
 ├── firebase-blueprint.json            # Firestore entity & path intermediate representation
 ├── firestore.rules                    # Production Eight-Pillar Firestore security rules
 ├── firestore.rules.test.ts            # Adversarial security payload specification
