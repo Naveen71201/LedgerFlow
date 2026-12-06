@@ -47,12 +47,12 @@ LedgerFlow ships as a cross-platform Progressive Web App with offline caching an
 
 | Platform | Direct Install Link | Requirements & Install Steps |
 | :--- | :--- | :--- |
-| <img src="./docs/assets/icons/ios.svg" alt="iOS" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**iOS & iPadOS** | [Install on iOS](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=ios) | Open in **Safari** → tap **Share** → **Add to Home Screen**. |
-| <img src="./docs/assets/icons/android.svg" alt="Android" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Android** | [Install on Android](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=android) | Open in **Chrome** or **Edge** → tap **Install App** (or menu → **Install app**). |
-| <img src="./docs/assets/icons/windows.svg" alt="Windows" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Windows (10/11)** | [Install on Windows](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=windows) | Open in **Microsoft Edge** or **Chrome** → click the address-bar **Install** icon. |
-| <img src="./docs/assets/icons/linux.svg" alt="Linux" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Linux** | [Install on Linux](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=linux) | Open in **Chrome / Chromium / Brave** → **Install**, or download `ledgerflow.desktop` from the in-app setup modal. |
+| <img src="./docs/assets/icons/ios.svg" alt="iOS" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**iOS & iPadOS** | [Install on iOS](https://ledgerflow-3552.ai.studio/?install=ios) | Open in **Safari** → tap **Share** → **Add to Home Screen**. |
+| <img src="./docs/assets/icons/android.svg" alt="Android" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Android** | [Install on Android](https://ledgerflow-3552.ai.studio/?install=android) | Open in **Chrome** or **Edge** → tap **Install App** (or menu → **Install app**). |
+| <img src="./docs/assets/icons/windows.svg" alt="Windows" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Windows (10/11)** | [Install on Windows](https://ledgerflow-3552.ai.studio/?install=windows) | Open in **Microsoft Edge** or **Chrome** → click the address-bar **Install** icon. |
+| <img src="./docs/assets/icons/linux.svg" alt="Linux" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Linux** | [Install on Linux](https://ledgerflow-3552.ai.studio/?install=linux) | Open in **Chrome / Chromium / Brave** → **Install**, or download `ledgerflow.desktop` from the in-app setup modal. |
 
-Inside the app, you can also open **Accessibility → Download Links by Device** or click **Get App** in the top bar to copy shareable device links or download the Linux `.desktop` launcher.
+Inside the app (`https://ledgerflow-3552.ai.studio`), you can also open **Accessibility → Download Links by Device** or click **Get App** in the top bar to copy shareable device links or download the Linux `.desktop` launcher.
 
 ---
 

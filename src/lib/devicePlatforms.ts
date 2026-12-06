@@ -99,7 +99,7 @@ export function getAppOrigin(): string {
   if (typeof window !== 'undefined' && window.location.origin) {
     return window.location.origin;
   }
-  return 'https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app';
+  return 'https://ledgerflow-3552.ai.studio';
 }
 
 export function getDeviceDownloadUrl(platform: DevicePlatformId): string {
