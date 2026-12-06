@@ -1,0 +1,161 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated user profile and personal finance workspace preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 254 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "currency": { "type": "string", "enum": ["USD", "EUR", "GBP", "CAD", "AUD", "JPY", "INR"], "maxLength": 8 },
+        "monthlyIncome": { "type": "number" },
+        "autoSavingsTargetPct": { "type": "number" },
+        "darkMode": { "type": "boolean" },
+        "highContrast": { "type": "boolean" },
+        "reducedMotion": { "type": "boolean" },
+        "largeText": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "currency", "monthlyIncome", "autoSavingsTargetPct", "darkMode", "highContrast", "reducedMotion", "largeText", "createdAt", "updatedAt"]
+    },
+    "BankAccount": {
+      "title": "BankAccount",
+      "description": "Connected or manually tracked bank/card account synced in real time.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "institutionName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "accountName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "accountType": { "type": "string", "enum": ["checking", "savings", "credit", "investment"] },
+        "mask": { "type": "string", "minLength": 2, "maxLength": 8 },
+        "balance": { "type": "number" },
+        "currency": { "type": "string", "maxLength": 8 },
+        "syncProvider": { "type": "string", "enum": ["oauth2", "manual", "csv"] },
+        "syncStatus": { "type": "string", "enum": ["synced", "syncing", "attention", "manual"] },
+        "lastSyncedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "institutionName", "accountName", "accountType", "mask", "balance", "currency", "syncProvider", "syncStatus", "lastSyncedAt", "createdAt", "updatedAt"]
+    },
+    "BudgetCategory": {
+      "title": "BudgetCategory",
+      "description": "Custom spending, income, or savings allocation category with monthly limit.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 48 },
+        "color": { "type": "string", "maxLength": 7, "pattern": "^#[0-9A-Fa-f]{6}$" },
+        "monthlyLimit": { "type": "number" },
+        "kind": { "type": "string", "enum": ["expense", "income", "savings"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "color", "monthlyLimit", "kind", "createdAt", "updatedAt"]
+    },
+    "Transaction": {
+      "title": "Transaction",
+      "description": "Individual financial transaction synced from OAuth2 bank feed, CSV import, or manual entry.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "accountId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "merchant": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "maxLength": 240 },
+        "amount": { "type": "number" },
+        "type": { "type": "string", "enum": ["expense", "income", "transfer"] },
+        "date": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "status": { "type": "string", "enum": ["posted", "pending"] },
+        "source": { "type": "string", "enum": ["oauth2", "webhook", "csv", "manual"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "accountId", "categoryId", "merchant", "description", "amount", "type", "date", "status", "source", "createdAt", "updatedAt"]
+    },
+    "SavingsGoal": {
+      "title": "SavingsGoal",
+      "description": "User-defined savings target with automated progress and alert thresholds.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetAmount": { "type": "number" },
+        "currentAmount": { "type": "number" },
+        "monthlyContribution": { "type": "number" },
+        "targetDate": { "type": "string", "maxLength": 10, "pattern": "^\\d{4}-\\d{2}-\\d{2}$" },
+        "autoAlertThresholdPct": { "type": "number" },
+        "priority": { "type": "string", "enum": ["essential", "high", "standard"] },
+        "status": { "type": "string", "enum": ["active", "completed", "paused"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "targetAmount", "currentAmount", "monthlyContribution", "targetDate", "autoAlertThresholdPct", "priority", "status", "createdAt", "updatedAt"]
+    },
+    "SavingsAlert": {
+      "title": "SavingsAlert",
+      "description": "Automated savings milestone, budget threshold, or real-time sync alert.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "message": { "type": "string", "minLength": 1, "maxLength": 320 },
+        "severity": { "type": "string", "enum": ["info", "warning", "critical", "success"] },
+        "ruleType": { "type": "string", "enum": ["budget_threshold", "goal_milestone", "surplus_sweep", "sync_event"] },
+        "acknowledged": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "title", "message", "severity", "ruleType", "acknowledged", "createdAt", "updatedAt"]
+    },
+    "AlertRule": {
+      "title": "AlertRule",
+      "description": "User-configured rule for automated savings alerts and spending threshold triggers.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "ruleType": { "type": "string", "enum": ["budget_threshold", "goal_milestone", "surplus_sweep"] },
+        "thresholdPct": { "type": "number" },
+        "targetAmount": { "type": "number" },
+        "categoryId": { "type": "string", "maxLength": 128 },
+        "enabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["ownerId", "name", "ruleType", "thresholdPct", "targetAmount", "categoryId", "enabled", "createdAt", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private user profile and accessibility/theme preferences, isolated strictly to userId."
+    },
+    "/users/{userId}/accounts/{accountId}": {
+      "schema": { "$ref": "#/entities/BankAccount" },
+      "description": "User bank and credit accounts synced via OAuth2 or manual/CSV entry."
+    },
+    "/users/{userId}/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/BudgetCategory" },
+      "description": "User-defined custom spending and savings categories with monthly budget caps."
+    },
+    "/users/{userId}/transactions/{transactionId}": {
+      "schema": { "$ref": "#/entities/Transaction" },
+      "description": "User financial ledger transactions linked to a valid BankAccount."
+    },
+    "/users/{userId}/goals/{goalId}": {
+      "schema": { "$ref": "#/entities/SavingsGoal" },
+      "description": "User savings goals and automated contribution milestones."
+    },
+    "/users/{userId}/alerts/{alertId}": {
+      "schema": { "$ref": "#/entities/SavingsAlert" },
+      "description": "Automated savings and budget threshold notifications for the user."
+    },
+    "/users/{userId}/alertRules/{ruleId}": {
+      "schema": { "$ref": "#/entities/AlertRule" },
+      "description": "Automated alert trigger rules configured by the user."
+    }
+  }
+}

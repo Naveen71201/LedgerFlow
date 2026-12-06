@@ -1,0 +1,329 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global Safety Net: Default-Deny Catch-All
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // Core Security Primitives
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isOwnerPath(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function isVerifiedOwnerPath(userId) {
+      return isVerifiedUser() && request.auth.uid == userId;
+    }
+
+    // Validation Blueprints
+    function isValidUserProfile(data, userId) {
+      return data.keys().hasAll([
+        'uid', 'email', 'displayName', 'currency', 'monthlyIncome',
+        'autoSavingsTargetPct', 'darkMode', 'highContrast', 'reducedMotion',
+        'largeText', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'uid', 'email', 'displayName', 'currency', 'monthlyIncome',
+        'autoSavingsTargetPct', 'darkMode', 'highContrast', 'reducedMotion',
+        'largeText', 'createdAt', 'updatedAt'
+      ])
+      && data.uid is string && data.uid == userId && data.uid == request.auth.uid
+      && data.email is string && data.email.size() >= 3 && data.email.size() <= 254
+      && data.displayName is string && data.displayName.size() >= 1 && data.displayName.size() <= 120
+      && data.currency in ['USD', 'EUR', 'GBP', 'CAD', 'AUD', 'JPY', 'INR']
+      && (data.monthlyIncome is int || data.monthlyIncome is float) && data.monthlyIncome >= 0 && data.monthlyIncome <= 100000000
+      && (data.autoSavingsTargetPct is int || data.autoSavingsTargetPct is float) && data.autoSavingsTargetPct >= 0 && data.autoSavingsTargetPct <= 100
+      && data.darkMode is bool
+      && data.highContrast is bool
+      && data.reducedMotion is bool
+      && data.largeText is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidBankAccount(data) {
+      return data.keys().hasAll([
+        'ownerId', 'institutionName', 'accountName', 'accountType', 'mask',
+        'balance', 'currency', 'syncProvider', 'syncStatus', 'lastSyncedAt',
+        'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'institutionName', 'accountName', 'accountType', 'mask',
+        'balance', 'currency', 'syncProvider', 'syncStatus', 'lastSyncedAt',
+        'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.institutionName is string && data.institutionName.size() >= 1 && data.institutionName.size() <= 80
+      && data.accountName is string && data.accountName.size() >= 1 && data.accountName.size() <= 80
+      && data.accountType in ['checking', 'savings', 'credit', 'investment']
+      && data.mask is string && data.mask.size() >= 2 && data.mask.size() <= 8
+      && (data.balance is int || data.balance is float) && data.balance >= -100000000 && data.balance <= 1000000000
+      && data.currency is string && data.currency.size() >= 3 && data.currency.size() <= 8
+      && data.syncProvider in ['oauth2', 'manual', 'csv']
+      && data.syncStatus in ['synced', 'syncing', 'attention', 'manual']
+      && data.lastSyncedAt is timestamp
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidBudgetCategory(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'color', 'monthlyLimit', 'kind', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['ownerId', 'name', 'color', 'monthlyLimit', 'kind', 'createdAt', 'updatedAt'])
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 48
+      && data.color is string && data.color.size() == 7 && data.color.matches('^#[0-9A-Fa-f]{6}$')
+      && (data.monthlyLimit is int || data.monthlyLimit is float) && data.monthlyLimit >= 0 && data.monthlyLimit <= 100000000
+      && data.kind in ['expense', 'income', 'savings']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidTransaction(data) {
+      return data.keys().hasAll([
+        'ownerId', 'accountId', 'categoryId', 'merchant', 'description',
+        'amount', 'type', 'date', 'status', 'source', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'accountId', 'categoryId', 'merchant', 'description',
+        'amount', 'type', 'date', 'status', 'source', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && isValidId(data.accountId)
+      && isValidId(data.categoryId)
+      && data.merchant is string && data.merchant.size() >= 1 && data.merchant.size() <= 100
+      && data.description is string && data.description.size() <= 240
+      && (data.amount is int || data.amount is float) && data.amount > 0 && data.amount <= 100000000
+      && data.type in ['expense', 'income', 'transfer']
+      && data.date is string && data.date.size() == 10 && data.date.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && data.status in ['posted', 'pending']
+      && data.source in ['oauth2', 'webhook', 'csv', 'manual']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSavingsGoal(data) {
+      return data.keys().hasAll([
+        'ownerId', 'title', 'targetAmount', 'currentAmount', 'monthlyContribution',
+        'targetDate', 'autoAlertThresholdPct', 'priority', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.keys().hasOnly([
+        'ownerId', 'title', 'targetAmount', 'currentAmount', 'monthlyContribution',
+        'targetDate', 'autoAlertThresholdPct', 'priority', 'status', 'createdAt', 'updatedAt'
+      ])
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 80
+      && (data.targetAmount is int || data.targetAmount is float) && data.targetAmount > 0 && data.targetAmount <= 1000000000
+      && (data.currentAmount is int || data.currentAmount is float) && data.currentAmount >= 0 && data.currentAmount <= 1000000000
+      && (data.monthlyContribution is int || data.monthlyContribution is float) && data.monthlyContribution >= 0 && data.monthlyContribution <= 100000000
+      && data.targetDate is string && data.targetDate.size() == 10 && data.targetDate.matches('^\\d{4}-\\d{2}-\\d{2}$')
+      && (data.autoAlertThresholdPct is int || data.autoAlertThresholdPct is float) && data.autoAlertThresholdPct >= 1 && data.autoAlertThresholdPct <= 100
+      && data.priority in ['essential', 'high', 'standard']
+      && data.status in ['active', 'completed', 'paused']
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidSavingsAlert(data) {
+      return data.keys().hasAll(['ownerId', 'title', 'message', 'severity', 'ruleType', 'acknowledged', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['ownerId', 'title', 'message', 'severity', 'ruleType', 'acknowledged', 'createdAt', 'updatedAt'])
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.title is string && data.title.size() >= 1 && data.title.size() <= 100
+      && data.message is string && data.message.size() >= 1 && data.message.size() <= 320
+      && data.severity in ['info', 'warning', 'critical', 'success']
+      && data.ruleType in ['budget_threshold', 'goal_milestone', 'surplus_sweep', 'sync_event']
+      && data.acknowledged is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    function isValidAlertRule(data) {
+      return data.keys().hasAll(['ownerId', 'name', 'ruleType', 'thresholdPct', 'targetAmount', 'categoryId', 'enabled', 'createdAt', 'updatedAt'])
+      && data.keys().hasOnly(['ownerId', 'name', 'ruleType', 'thresholdPct', 'targetAmount', 'categoryId', 'enabled', 'createdAt', 'updatedAt'])
+      && data.ownerId is string && data.ownerId == request.auth.uid
+      && data.name is string && data.name.size() >= 1 && data.name.size() <= 80
+      && data.ruleType in ['budget_threshold', 'goal_milestone', 'surplus_sweep']
+      && (data.thresholdPct is int || data.thresholdPct is float) && data.thresholdPct >= 1 && data.thresholdPct <= 100
+      && (data.targetAmount is int || data.targetAmount is float) && data.targetAmount >= 0 && data.targetAmount <= 1000000000
+      && data.categoryId is string && data.categoryId.size() <= 128
+      && data.enabled is bool
+      && data.createdAt is timestamp
+      && data.updatedAt is timestamp;
+    }
+
+    // Connection check doc (authenticated read only)
+    match /test/connection {
+      allow get: if isSignedIn();
+    }
+
+    // User Profiles (PII strictly isolated to owner)
+    match /users/{userId} {
+      allow get: if isOwnerPath(userId) && isValidId(userId);
+      allow create: if isVerifiedOwnerPath(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isVerifiedOwnerPath(userId)
+        && isValidId(userId)
+        && isValidUserProfile(incoming(), userId)
+        && incoming().uid == existing().uid
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'currency', 'monthlyIncome', 'autoSavingsTargetPct', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['darkMode', 'highContrast', 'reducedMotion', 'largeText', 'updatedAt']) ||
+          incoming().diff(existing()).affectedKeys().hasOnly(['displayName', 'currency', 'monthlyIncome', 'autoSavingsTargetPct', 'darkMode', 'highContrast', 'reducedMotion', 'largeText', 'updatedAt'])
+        );
+      allow delete: if false;
+
+      // Bank Accounts
+      match /accounts/{accountId} {
+        allow get: if isOwnerPath(userId) && isValidId(accountId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwnerPath(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwnerPath(userId)
+          && isValidId(accountId)
+          && isValidBankAccount(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwnerPath(userId)
+          && isValidId(accountId)
+          && isValidBankAccount(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['balance', 'syncStatus', 'lastSyncedAt', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['accountName', 'institutionName', 'accountType', 'mask', 'balance', 'currency', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwnerPath(userId) && isValidId(accountId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Custom Categories
+      match /categories/{categoryId} {
+        allow get: if isOwnerPath(userId) && isValidId(categoryId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwnerPath(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwnerPath(userId)
+          && isValidId(categoryId)
+          && isValidBudgetCategory(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwnerPath(userId)
+          && isValidId(categoryId)
+          && isValidBudgetCategory(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'color', 'monthlyLimit', 'kind', 'updatedAt']);
+        allow delete: if isVerifiedOwnerPath(userId) && isValidId(categoryId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Financial Transactions (linked to an existing BankAccount)
+      match /transactions/{transactionId} {
+        allow get: if isOwnerPath(userId) && isValidId(transactionId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwnerPath(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwnerPath(userId)
+          && isValidId(transactionId)
+          && isValidTransaction(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time
+          && exists(/databases/$(database)/documents/users/$(userId)/accounts/$(incoming().accountId));
+        allow update: if isVerifiedOwnerPath(userId)
+          && isValidId(transactionId)
+          && isValidTransaction(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['categoryId', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['merchant', 'description', 'amount', 'type', 'date', 'categoryId', 'status', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwnerPath(userId) && isValidId(transactionId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Savings Goals (with terminal state lock once status == 'completed')
+      match /goals/{goalId} {
+        allow get: if isOwnerPath(userId) && isValidId(goalId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwnerPath(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwnerPath(userId)
+          && isValidId(goalId)
+          && isValidSavingsGoal(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwnerPath(userId)
+          && isValidId(goalId)
+          && isValidSavingsGoal(incoming())
+          && existing().status != 'completed'
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['currentAmount', 'status', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['title', 'targetAmount', 'currentAmount', 'monthlyContribution', 'targetDate', 'autoAlertThresholdPct', 'priority', 'status', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwnerPath(userId) && isValidId(goalId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Automated Alerts
+      match /alerts/{alertId} {
+        allow get: if isOwnerPath(userId) && isValidId(alertId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwnerPath(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwnerPath(userId)
+          && isValidId(alertId)
+          && isValidSavingsAlert(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwnerPath(userId)
+          && isValidId(alertId)
+          && isValidSavingsAlert(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && incoming().diff(existing()).affectedKeys().hasOnly(['acknowledged', 'updatedAt']);
+        allow delete: if isVerifiedOwnerPath(userId) && isValidId(alertId) && existing().ownerId == request.auth.uid;
+      }
+
+      // Automated Alert Rules
+      match /alertRules/{ruleId} {
+        allow get: if isOwnerPath(userId) && isValidId(ruleId) && existing().ownerId == request.auth.uid;
+        allow list: if isOwnerPath(userId) && existing().ownerId == request.auth.uid;
+        allow create: if isVerifiedOwnerPath(userId)
+          && isValidId(ruleId)
+          && isValidAlertRule(incoming())
+          && incoming().createdAt == request.time
+          && incoming().updatedAt == request.time;
+        allow update: if isVerifiedOwnerPath(userId)
+          && isValidId(ruleId)
+          && isValidAlertRule(incoming())
+          && incoming().ownerId == existing().ownerId
+          && incoming().createdAt == existing().createdAt
+          && incoming().updatedAt == request.time
+          && (
+            incoming().diff(existing()).affectedKeys().hasOnly(['enabled', 'updatedAt']) ||
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'ruleType', 'thresholdPct', 'targetAmount', 'categoryId', 'enabled', 'updatedAt'])
+          );
+        allow delete: if isVerifiedOwnerPath(userId) && isValidId(ruleId) && existing().ownerId == request.auth.uid;
+      }
+    }
+  }
+}
