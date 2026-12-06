@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { Monitor, Smartphone, Eye, Moon, Sun, Check } from 'lucide-react';
-import { PWAInstallButton } from '../PWAInstallButton';
+import { Eye, Moon, Sun, Check } from 'lucide-react';
+import { DeviceDownloadsSection } from '../DeviceDownloadsSection';
 import { VALID_CURRENCIES, type CurrencyCode, type UserProfile } from '../../types/finance';
 
 interface SettingsAccessibilityViewProps {
@@ -250,37 +250,7 @@ export const SettingsAccessibilityView: React.FC<SettingsAccessibilityViewProps>
           </form>
         </section>
 
-        <section
-          data-surface="card"
-          aria-labelledby="cross-platform-heading"
-          className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 rounded-xl p-6"
-        >
-          <div className="flex items-center justify-between gap-4">
-            <h2 id="cross-platform-heading" className="text-base font-semibold text-slate-900 dark:text-slate-100">
-              Cross-Platform App Installation
-            </h2>
-            <PWAInstallButton />
-          </div>
-          <p className="mt-2 text-xs text-slate-600 dark:text-slate-300 leading-relaxed">
-            LedgerFlow runs as an installable Progressive Web App with offline caching across mobile and desktop platforms:
-          </p>
-          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs text-slate-600 dark:text-slate-300">
-            <div className="flex items-start gap-2.5">
-              <Smartphone className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">iOS &amp; Android</p>
-                <p className="mt-0.5">Safari Share → Add to Home Screen, or Chrome Install App prompt.</p>
-              </div>
-            </div>
-            <div className="flex items-start gap-2.5">
-              <Monitor className="w-4 h-4 text-teal-600 dark:text-teal-400 shrink-0 mt-0.5" aria-hidden="true" />
-              <div>
-                <p className="font-semibold text-slate-900 dark:text-slate-100">Windows &amp; Linux</p>
-                <p className="mt-0.5">Install from Chrome, Edge, or Brave address bar as a standalone window.</p>
-              </div>
-            </div>
-          </div>
-        </section>
+        <DeviceDownloadsSection />
       </div>
     </div>
   );

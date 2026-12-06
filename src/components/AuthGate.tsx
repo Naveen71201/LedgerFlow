@@ -1,8 +1,15 @@
 import React, { useState } from 'react';
-import { ShieldCheck, ArrowRight, Moon, Sun } from 'lucide-react';
+import { ShieldCheck, ArrowRight, Moon, Sun, Download } from 'lucide-react';
 import { signInWithPopup } from 'firebase/auth';
 import { auth, googleProvider } from '../lib/firebase';
+import { usePWAInstall } from '../hooks/usePWAInstall';
+import {
+  DEVICE_PLATFORMS,
+  getDeviceDownloadUrl,
+  type DevicePlatformId,
+} from '../lib/devicePlatforms';
 import { PWAInstallButton } from './PWAInstallButton';
+import { DeviceDownloadsModal } from './modals/DeviceDownloadsModal';
 
 interface AuthGateProps {
   darkMode: boolean;
@@ -13,6 +20,8 @@ export const AuthGate: React.FC<AuthGateProps> = ({ darkMode, onToggleDarkMode }
   const [signingIn, setSigningIn] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [imgFailed, setImgFailed] = useState(false);
+  const [downloadPlatform, setDownloadPlatform] = useState<DevicePlatformId | null>(null);
+  const { isInstallable, detectedPlatform, install } = usePWAInstall();
 
   const handleGoogleSignIn = async () => {
     setSigningIn(true);
@@ -107,8 +116,43 @@ export const AuthGate: React.FC<AuthGateProps> = ({ darkMode, onToggleDarkMode }
               <p className="mt-3 text-xs text-slate-500 dark:text-slate-400">
                 Your financial records are encrypted in transit and accessible only to your verified account.
               </p>
+
+              <div className="mt-4 pt-4 border-t border-slate-100 dark:border-slate-800 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-600 dark:text-slate-300">
+                <span className="inline-flex items-center gap-1.5 font-medium text-slate-700 dark:text-slate-200">
+                  <Download className="w-3.5 h-3.5 text-teal-600 dark:text-teal-400" aria-hidden="true" />
+                  <span>Download app:</span>
+                </span>
+                {DEVICE_PLATFORMS.map((platform, idx) => (
+                  <React.Fragment key={platform.id}>
+                    {idx > 0 && (
+                      <span aria-hidden="true" className="text-slate-300 dark:text-slate-700">
+                        ·
+                      </span>
+                    )}
+                    <a
+                      href={getDeviceDownloadUrl(platform.id)}
+                      onClick={(e) => {
+                        e.preventDefault();
+                        setDownloadPlatform(platform.id);
+                      }}
+                      className="font-medium text-teal-700 dark:text-teal-400 hover:underline whitespace-nowrap py-1"
+                    >
+                      {platform.id === 'ios' ? 'iOS' : platform.name}
+                    </a>
+                  </React.Fragment>
+                ))}
+              </div>
             </div>
           </section>
+
+          <DeviceDownloadsModal
+            open={downloadPlatform !== null}
+            onClose={() => setDownloadPlatform(null)}
+            initialPlatform={downloadPlatform}
+            detectedPlatform={detectedPlatform}
+            isInstallable={isInstallable}
+            onTriggerNativeInstall={install}
+          />
 
           <div className="lg:col-span-6 rounded-xl overflow-hidden border border-slate-200 dark:border-slate-800 bg-slate-900 min-h-[300px] relative">
             {!imgFailed ? (

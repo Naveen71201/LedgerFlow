@@ -7,6 +7,7 @@ LedgerFlow is a modular, cross-platform personal finance and budget analytics we
 ## Table of Contents
 
 - [Key Capabilities](#key-capabilities)
+- [Download & Install by Device](#download--install-by-device)
 - [Architecture & Project Structure](#architecture--project-structure)
 - [Tech Stack](#tech-stack)
 - [Getting Started](#getting-started)
@@ -37,6 +38,21 @@ LedgerFlow is a modular, cross-platform personal finance and budget analytics we
 - **Cross-Platform PWA & Accessibility**:
   - Installable Progressive Web App (`vite-plugin-pwa`) for **iOS**, **Android**, **Windows**, and **Linux** with offline status detection.
   - Dark/Light mode toggle, High Contrast mode, Reduced Motion mode, `112.5%` scaled typography, skip links, `:focus-visible` outlines, and ARIA live announcements.
+
+---
+
+## Download & Install by Device
+
+LedgerFlow ships as a cross-platform Progressive Web App with offline caching and standalone window launch. Use the direct link for your device:
+
+| Platform | Direct Install Link | Requirements & Install Steps |
+| :--- | :--- | :--- |
+| **iOS & iPadOS** | [Install on iOS](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=ios) | Open in **Safari** → tap **Share** → **Add to Home Screen**. |
+| **Android** | [Install on Android](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=android) | Open in **Chrome** or **Edge** → tap **Install App** (or menu → **Install app**). |
+| **Windows (10/11)** | [Install on Windows](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=windows) | Open in **Microsoft Edge** or **Chrome** → click the address-bar **Install** icon. |
+| **Linux** | [Install on Linux](https://ais-pre-v7tvsqzliygc7exxzrwuym-907612133371.asia-northeast1.run.app/?install=linux) | Open in **Chrome / Chromium / Brave** → **Install**, or download `ledgerflow.desktop` from the in-app setup modal. |
+
+Inside the app, you can also open **Accessibility → Download Links by Device** or click **Get App** in the top bar to copy shareable device links or download the Linux `.desktop` launcher.
 
 ---
 
