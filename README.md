@@ -48,11 +48,17 @@ LedgerFlow ships as a cross-platform Progressive Web App with offline caching an
 | Platform | Direct Install Link | Requirements & Install Steps |
 | :--- | :--- | :--- |
 | <img src="./docs/assets/icons/ios.svg" alt="iOS" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**iOS & iPadOS** | [Install on iOS](https://ledgerflow-3552.ai.studio/?install=ios) | Open in **Safari** → tap **Share** → **Add to Home Screen**. |
-| <img src="./docs/assets/icons/android.svg" alt="Android" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Android** | [Install on Android](https://ledgerflow-3552.ai.studio/?install=android) | Open in **Chrome** or **Edge** → tap **Install App** (or menu → **Install app**). |
+| <img src="./docs/assets/icons/android.svg" alt="Android" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Android** | [Download LedgerFlow.apk](https://github.com/Naveen71201/LedgerFlow/releases/latest/download/LedgerFlow.apk) · [Web App](https://ledgerflow-3552.ai.studio/?install=android) | Download `LedgerFlow.apk` to your `Downloads` folder (or browse [Releases](https://github.com/Naveen71201/LedgerFlow/releases)), or open in **Chrome** → **Install app**. |
 | <img src="./docs/assets/icons/windows.svg" alt="Windows" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Windows (10/11)** | [Install on Windows](https://ledgerflow-3552.ai.studio/?install=windows) | Open in **Microsoft Edge** or **Chrome** → click the address-bar **Install** icon. |
 | <img src="./docs/assets/icons/linux.svg" alt="Linux" width="22" height="22" align="absmiddle" />&nbsp;&nbsp;**Linux** | [Install on Linux](https://ledgerflow-3552.ai.studio/?install=linux) | Open in **Chrome / Chromium / Brave** → **Install**, or download `ledgerflow.desktop` from the in-app setup modal. |
 
-Inside the app (`https://ledgerflow-3552.ai.studio`), you can also open **Accessibility → Download Links by Device** or click **Get App** in the top bar to copy shareable device links or download the Linux `.desktop` launcher.
+Inside the app (`https://ledgerflow-3552.ai.studio`), you can also open **Accessibility → Download Links by Device** or click **Get App** in the top bar to download `LedgerFlow.apk`, copy shareable device links, or download the Linux `.desktop` launcher.
+
+### Android APK Build & Re-Download
+
+- The repository includes an Android Trusted Web Activity wrapper under `android/` and a GitHub Actions pipeline in `.github/workflows/build-android-apk.yml`.
+- Whenever changes are pushed to `main` (or manually triggered via **Actions → Build & Release Android APK → Run workflow**), GitHub builds a signed `LedgerFlow.apk` and publishes it to [GitHub Releases](https://github.com/Naveen71201/LedgerFlow/releases).
+- Once downloaded on Android, `LedgerFlow.apk` stays in your device's **Files → Downloads** folder so you can reinstall anytime even if you uninstall the app.
 
 ---
 
@@ -98,6 +104,8 @@ For detailed API endpoints, WebSocket message schemas, and security rules, see [
 │           ├── CategoriesView.tsx
 │           ├── GoalsAlertsView.tsx
 │           └── SettingsAccessibilityView.tsx
+├── android/                           # Android Trusted Web Activity (TWA) Gradle project
+├── .github/workflows/                 # CI pipeline building & releasing signed LedgerFlow.apk
 ├── docs/
 │   ├── API_ARCHITECTURE.md            # Developer onboarding & API specification
 │   └── assets/icons/                  # Cross-platform SVG badges for README download links

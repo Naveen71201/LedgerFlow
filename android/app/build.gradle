@@ -1,0 +1,47 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'app.ledgerflow.twa'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId "app.ledgerflow.twa"
+        minSdk 23
+        targetSdk 34
+        versionCode 1
+        versionName "1.0.0"
+
+        manifestPlaceholders = [
+            hostName: "ledgerflow-3552.ai.studio",
+            defaultUrl: "https://ledgerflow-3552.ai.studio/?install=android",
+            launcherName: "LedgerFlow"
+        ]
+    }
+
+    signingConfigs {
+        release {
+            storeFile file(System.getenv("KEYSTORE_PATH") ?: "release.keystore")
+            storePassword System.getenv("KEYSTORE_PASSWORD") ?: "ledgerflow-release"
+            keyAlias System.getenv("KEY_ALIAS") ?: "ledgerflow"
+            keyPassword System.getenv("KEY_PASSWORD") ?: "ledgerflow-release"
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
+
+dependencies {
+    implementation 'com.google.androidbrowserhelper:androidbrowserhelper:2.5.0'
+}

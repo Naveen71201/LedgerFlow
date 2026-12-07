@@ -1,0 +1,83 @@
+name: Build & Release Android APK
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-android-apk.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build Signed LedgerFlow APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '17'
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.7'
+
+      - name: Prepare Android release keystore
+        run: |
+          if [ -n "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" ]; then
+            echo "${{ secrets.ANDROID_KEYSTORE_BASE64 }}" | base64 -d > android/app/release.keystore
+          else
+            keytool -genkeypair -v \
+              -keystore android/app/release.keystore \
+              -storetype PKCS12 \
+              -alias "${{ secrets.KEY_ALIAS || 'ledgerflow' }}" \
+              -keyalg RSA \
+              -keysize 2048 \
+              -validity 10000 \
+              -storepass "${{ secrets.KEYSTORE_PASSWORD || 'ledgerflow-release' }}" \
+              -keypass "${{ secrets.KEY_PASSWORD || 'ledgerflow-release' }}" \
+              -dname "CN=LedgerFlow, OU=Mobile, O=LedgerFlow, L=San Francisco, ST=CA, C=US"
+          fi
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          KEYSTORE_PATH: release.keystore
+          KEYSTORE_PASSWORD: ${{ secrets.KEYSTORE_PASSWORD || 'ledgerflow-release' }}
+          KEY_ALIAS: ${{ secrets.KEY_ALIAS || 'ledgerflow' }}
+          KEY_PASSWORD: ${{ secrets.KEY_PASSWORD || 'ledgerflow-release' }}
+        run: gradle assembleRelease --no-daemon
+
+      - name: Stage APK artifact
+        run: |
+          mkdir -p release-artifacts
+          cp android/app/build/outputs/apk/release/app-release.apk release-artifacts/LedgerFlow.apk
+
+      - name: Upload APK build artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: LedgerFlow-Android-APK
+          path: release-artifacts/LedgerFlow.apk
+
+      - name: Publish LedgerFlow.apk to GitHub Releases
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: v1.0.${{ github.run_number }}
+          name: LedgerFlow Android v1.0.${{ github.run_number }}
+          body: |
+            Signed Android APK for LedgerFlow (`LedgerFlow.apk`).
+            Download directly to your Android device's `Downloads` folder to install or reinstall anytime.
+          files: release-artifacts/LedgerFlow.apk

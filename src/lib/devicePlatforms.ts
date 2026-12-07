@@ -1,5 +1,11 @@
 export type DevicePlatformId = 'ios' | 'android' | 'windows' | 'linux';
 
+export const ANDROID_APK_DOWNLOAD_URL =
+  'https://github.com/Naveen71201/LedgerFlow/releases/latest/download/LedgerFlow.apk';
+
+export const ANDROID_RELEASES_PAGE_URL =
+  'https://github.com/Naveen71201/LedgerFlow/releases';
+
 export interface DevicePlatformSpec {
   id: DevicePlatformId;
   name: string;
@@ -29,13 +35,13 @@ export const DEVICE_PLATFORMS: DevicePlatformSpec[] = [
   {
     id: 'android',
     name: 'Android',
-    targetDevices: 'Phones · Tablets',
-    requirements: 'Chrome · Edge · Samsung Internet',
-    actionLabel: 'Install on Android',
+    targetDevices: 'Phones · Tablets · APK & PWA',
+    requirements: 'Android 6.0+ APK · Chrome Web App',
+    actionLabel: 'Install / APK',
     steps: [
-      'Open the direct LedgerFlow link below in Chrome on Android.',
-      'Tap Install App when prompted, or open the browser menu and select Install app.',
-      'Confirm installation to add LedgerFlow to your app drawer and home screen.',
+      'Click Download LedgerFlow.apk above to save the installer file directly to your device Downloads folder (it remains in Files -> Downloads even if you uninstall the app later).',
+      'Tap the downloaded LedgerFlow.apk file and allow installs from your browser or file manager if prompted.',
+      'Or install immediately without an APK: open the direct link below in Chrome, open the ⋮ menu, and tap Install app / Add to home screen.',
     ],
   },
   {

@@ -12,6 +12,8 @@ import {
   X,
 } from 'lucide-react';
 import {
+  ANDROID_APK_DOWNLOAD_URL,
+  ANDROID_RELEASES_PAGE_URL,
   DEVICE_PLATFORMS,
   buildLinuxDesktopEntry,
   getAppOrigin,
@@ -200,6 +202,30 @@ export const DeviceDownloadsModal: React.FC<DeviceDownloadsModalProps> = ({
                   <Download className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>Install Now</span>
                 </button>
+              )}
+
+              {activePlatform.id === 'android' && (
+                <>
+                  <a
+                    href={ANDROID_APK_DOWNLOAD_URL}
+                    download="LedgerFlow.apk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 rounded-lg bg-teal-600 hover:bg-teal-700 px-4 py-2 text-xs font-medium text-white transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Download LedgerFlow.apk</span>
+                  </a>
+                  <a
+                    href={ANDROID_RELEASES_PAGE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 px-3.5 py-2 text-xs font-medium text-slate-700 dark:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors whitespace-nowrap shrink-0 min-h-[40px]"
+                  >
+                    <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>All Releases</span>
+                  </a>
+                </>
               )}
 
               {activePlatform.id === 'linux' && (

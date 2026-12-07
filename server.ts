@@ -47,6 +47,25 @@ async function startServer(): Promise<void> {
     });
   });
 
+  // Android Digital Asset Links for Trusted Web Activity (TWA) APK verification
+  app.get('/.well-known/assetlinks.json', (_req: Request, res: Response) => {
+    const fingerprint = process.env.ANDROID_SHA256_FINGERPRINT?.trim();
+    if (!fingerprint) {
+      res.json([]);
+      return;
+    }
+    res.json([
+      {
+        relation: ['delegate_permission/common.handle_all_urls'],
+        target: {
+          namespace: 'android_app',
+          package_name: 'app.ledgerflow.twa',
+          sha256_cert_fingerprints: [fingerprint],
+        },
+      },
+    ]);
+  });
+
   // OAuth2 configuration status & callback URI discovery
   app.get('/api/oauth/bank/status', (req: Request, res: Response) => {
     const uid = req.query.uid;

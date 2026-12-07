@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { usePWAInstall } from '../hooks/usePWAInstall';
 import {
+  ANDROID_APK_DOWNLOAD_URL,
   DEVICE_PLATFORMS,
   buildLinuxDesktopEntry,
   getAppOrigin,
@@ -121,6 +122,19 @@ export const DeviceDownloadsSection: React.FC = () => {
                   <ExternalLink className="w-3.5 h-3.5" aria-hidden="true" />
                   <span>{platform.actionLabel}</span>
                 </a>
+
+                {platform.id === 'android' && (
+                  <a
+                    href={ANDROID_APK_DOWNLOAD_URL}
+                    download="LedgerFlow.apk"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1.5 rounded-lg bg-teal-600 hover:bg-teal-700 px-3 py-2 text-xs font-medium text-white transition-colors whitespace-nowrap min-h-[40px]"
+                  >
+                    <Download className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>Download APK</span>
+                  </a>
+                )}
 
                 {platform.id === 'linux' && (
                   <button
